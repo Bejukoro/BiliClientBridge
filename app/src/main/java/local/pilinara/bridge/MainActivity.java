@@ -76,7 +76,7 @@ public class MainActivity extends AppCompatActivity {
         try {
             ResolveInfo client = ClientRegistry.preferredHandler(this, preferred, url);
             if (client == null) return false;
-            Intent outgoing = ClientRegistry.view(url).setClassName(
+            Intent outgoing = ClientRegistry.view(ClientRules.targetUrl(client.activityInfo.packageName, url)).setClassName(
                 client.activityInfo.packageName, client.activityInfo.name);
             outgoing.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
             startActivity(outgoing);
@@ -87,9 +87,8 @@ public class MainActivity extends AppCompatActivity {
         }
     }
     private void closeAfterForwarding() {
-        // Only remove a task rooted in this activity. A caller's task may contain us.
-        if (isTaskRoot()) finishAndRemoveTask();
-        else finish();
+        // ColorOS may put its launch confirmation in our task, even when we are root.
+        finish();
     }
     private void receive(Intent intent) {
         String raw = intent.getDataString();
@@ -141,14 +140,14 @@ public class MainActivity extends AppCompatActivity {
         for (ResolveInfo client : clients) {
             if (client.activityInfo.packageName.equals(preferred)) { openClient(client, url); return; }
         }
-        if (clients.size() == 1 && preferred.isEmpty()) {
+        if (clients.size() == 1 && preferred.isEmpty() && url != null) {
             remember(clients.get(0)); openClient(clients.get(0), url); return;
         }
         choose(clients, url, true);
     }
     private void choose(List<ResolveInfo> clients, String url, boolean openAfter) {
         if (clients.isEmpty()) {
-            String message = "请先安装 PiliNara、PiliPlus 等客户端，并确认与助手位于同一用户空间。";
+            String message = url == null ? "请先安装兼容客户端。" : "当前用户空间内未找到能打开此链接的客户端。";
             status.setText(message);
             new MaterialAlertDialogBuilder(this).setTitle("未找到客户端").setMessage(message).setPositiveButton("知道了", null).show();
             return;
@@ -174,7 +173,7 @@ public class MainActivity extends AppCompatActivity {
         ((TextView) findViewById(R.id.choose_client)).setText(pkg.isEmpty() ? R.string.choose_client : R.string.change_client);
     }
     private void openClient(ResolveInfo client, String url) {
-        Intent outgoing = url == null ? getPackageManager().getLaunchIntentForPackage(client.activityInfo.packageName) : ClientRegistry.view(url).setClassName(client.activityInfo.packageName, client.activityInfo.name);
+        Intent outgoing = url == null ? getPackageManager().getLaunchIntentForPackage(client.activityInfo.packageName) : ClientRegistry.view(ClientRules.targetUrl(client.activityInfo.packageName, url)).setClassName(client.activityInfo.packageName, client.activityInfo.name);
         if (outgoing == null) { status.setText("这个客户端需要通过链接打开"); return; }
         outgoing.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         try { startActivity(outgoing); closeAfterForwarding(); }

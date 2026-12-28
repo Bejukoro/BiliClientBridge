@@ -1,5 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <queries>
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
         <package android:name="com.example.pilinara" /><package android:name="com.example.pilinara.debug" /><package android:name="com.example.pilinara.dev" />
         <package android:name="com.example.piliplus" /><package android:name="com.example.piliplus.debug" /><package android:name="com.example.piliplus.dev" />
         <intent><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="bilibili" /></intent>
@@ -19,7 +20,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" /><category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="http" /><data android:scheme="https" />
-                <data android:host="bilibili.com" /><data android:host="*.bilibili.com" /><data android:host="b23.tv" />
+                <data android:host="bilibili.com" /><data android:host="*.bilibili.com" /><data android:host="b23.tv" /><data android:host="bili2233.cn" />
                 <data android:host="bilibili.cn" /><data android:host="*.bilibili.cn" />
                 <data android:host="bilibili.tv" /><data android:host="*.bilibili.tv" />
             </intent-filter>

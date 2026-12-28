@@ -17,7 +17,7 @@ final class ClientRegistry {
     }
     static ResolveInfo preferredHandler(Context context, String packageName, String url) {
         if (packageName.equals(context.getPackageName())) return null;
-        Intent intent = view(url).setPackage(packageName);
+        Intent intent = view(ClientRules.targetUrl(packageName, url)).setPackage(packageName);
         for (ResolveInfo handler : context.getPackageManager().queryIntentActivities(intent,
                 android.content.pm.PackageManager.MATCH_DEFAULT_ONLY | android.content.pm.PackageManager.MATCH_ALL)) {
             if (handler.activityInfo.exported) return handler;
@@ -28,6 +28,9 @@ final class ClientRegistry {
         return null;
     }
     static List<ResolveInfo> handlers(Context context, String url) {
+        return discover(context, url, true);
+    }
+    private static List<ResolveInfo> discover(Context context, String url, boolean includeNamed) {
         List<ResolveInfo> result = new ArrayList<>();
         Set<String> browsers = new HashSet<>();
         Set<String> biliClients = new HashSet<>();
@@ -46,14 +49,29 @@ final class ClientRegistry {
             ResolveInfo client = knownClient(context, pkg);
             if (client != null && seen.add(pkg)) result.add(client);
         }
+        if (includeNamed) addNamedClients(context, url, seen, result);
         result.sort((a,b) -> a.loadLabel(context.getPackageManager()).toString().compareToIgnoreCase(b.loadLabel(context.getPackageManager()).toString()));
         return result;
     }
+    // A name is only a discovery hint. Resolve the actual URI within that package
+    // before forwarding, even if a ROM hides it in the global resolver.
+    private static void addNamedClients(Context context, String url, Set<String> seen, List<ResolveInfo> result) {
+        Intent launcher = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+        for (ResolveInfo entry : context.getPackageManager().queryIntentActivities(launcher, 0)) {
+            String pkg = entry.activityInfo.packageName;
+            if (!ClientRules.matches(pkg) || !seen.add(pkg) || pkg.equals(context.getPackageName())) continue;
+            ResolveInfo candidate = url == null ? knownClient(context, pkg) : preferredHandler(context, pkg, url);
+            if (candidate != null) result.add(candidate);
+        }
+    }
     static List<ResolveInfo> installed(Context context) {
-        Map<String, ResolveInfo> result = new LinkedHashMap<>();
+        List<ResolveInfo> result = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        addNamedClients(context, null, seen, result);
         for (String url : new String[]{"bilibili://video/170001", "https://www.bilibili.com/video/BV17x411w7KC", "https://b23.tv/test", "https://live.bilibili.com/1"})
-            for (ResolveInfo r : handlers(context, url)) result.putIfAbsent(r.activityInfo.packageName, r);
-        return new ArrayList<>(result.values());
+            for (ResolveInfo r : discover(context, url, false)) if (seen.add(r.activityInfo.packageName)) result.add(r);
+        result.sort((a,b) -> a.loadLabel(context.getPackageManager()).toString().compareToIgnoreCase(b.loadLabel(context.getPackageManager()).toString()));
+        return result;
     }
     private static List<ResolveInfo> query(Context context, String url) {
         return context.getPackageManager().queryIntentActivities(view(url), android.content.pm.PackageManager.MATCH_DEFAULT_ONLY | android.content.pm.PackageManager.MATCH_ALL);

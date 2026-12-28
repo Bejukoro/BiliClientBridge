@@ -1,13 +1,12 @@
-主要面向 QQ、微信小程序等指定包名打开 B 站链接的场景，将唤起请求转交给 PiliNara、PiliPlus 等兼容客户端。
-
 ## 更新内容
 
-- 将助手任务排除在 Android 最近任务列表之外。
-- 成功转交链接后结束助手页面，独立任务同时从任务列表移除。
-- 已设置默认客户端时快速转交外部链接，减少首页和检测弹窗的出现。
+- 新增 [Bilby](https://github.com/NihilDigit/bilby) 支持。助手会将常见的视频、直播间和个人空间深链转换为 Bilby 可接收的网页链接，保留分 P、时间等参数。
+- 新增 `bili2233.cn` 短链识别，继续支持 `b23.tv`。
+- 扩展客户端识别，支持 BiliPai、bilimiao 2，以及包名包含 PiliNara、PiliPlus、PiliPala 等关键词的分支。匹配时忽略大小写，同名客户端可按完整包名区分。
+- 修复 ColorOS 上跳转时系统确认框被提前关闭、导致目标客户端无法启动的问题。助手仍不会出现在最近任务中。
 
 ## 下载与升级
 
-下载 `BiliClientBridge-v1.2.1.apk` 安装，最低支持 Android 8.0。使用与旧版相同的签名，可覆盖升级并保留默认客户端设置。
+下载 **[BiliClientBridge-v1.3.1.apk](https://github.com/Bejukoro/BiliClientBridge/releases/download/v1.3.1/BiliClientBridge-v1.3.1.apk)**，支持 Android 8.0 及以上。旧版助手可直接覆盖安装，保留默认客户端设置。
 
-应用版本为 1.2.1，versionCode 为 14。附件提供 Release 构建 APK、源码包及 `SHA256SUMS.txt` 校验文件。
+助手与大陆版哔哩哔哩官方 App 使用相同包名，无法同时安装。

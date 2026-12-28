@@ -6,7 +6,7 @@
 
 ## 下载与使用
 
-在 [Releases](https://github.com/Bejukoro/BiliClientBridge/releases/latest) 下载最新 APK。最低支持 Android 8.0，当前正式版为 **1.2.1**。
+在 [Releases](https://github.com/Bejukoro/BiliClientBridge/releases/latest) 下载最新 APK。最低支持 Android 8.0，当前正式版为 **1.3.1**。
 
 1. 安装 PiliNara、PiliPlus 或其他兼容客户端。
 2. 安装并打开助手，选择默认客户端。
@@ -20,9 +20,9 @@
 - 自动发现兼容客户端，支持正式版、调试版和其他分支。
 - 保存默认客户端，支持随时更换。
 - 有默认客户端时快速转交外部链接，减少首页和检测弹窗的出现。
-- 排除助手的最近任务卡片，成功跳转后结束自身页面及独立任务。
+- 助手不在最近任务中显示，转交链接后只关闭自身页面，保留系统启动确认框。
 - 在选择列表中显示应用图标、名称和完整包名。
-- 支持 `bilibili://`、B 站网页、`b23.tv` 短链、分享文本和手动粘贴。
+- 支持 `bilibili://`、B 站网页、`b23.tv` 和 `bili2233.cn` 短链、分享文本和手动粘贴。
 - 保留内容 ID、分 P、播放时间等链接参数，由目标客户端解析内容。
 - Material 3 Expressive 卡片式界面，支持动态配色与深色模式。
 - 首页提供粘贴按钮，以及带图标的链接设置和使用帮助入口。
@@ -32,7 +32,11 @@
 
 部分 QQ、微信入口会校验官方签名、调用私有组件或限制外部跳转，这类入口可能无法唤起助手。Android 12 及以上系统通常需要手动允许打开支持的链接。
 
-助手优先使用客户端声明的链接入口。PiliNara、PiliPlus 的正式版及 debug/dev 版还支持通过导出的启动入口接收链接。其他客户端通过系统链接处理声明发现，具体页面与短链支持取决于目标客户端。
+助手按包名关键词识别 PiliNara、PiliPlus 及含 PiliPala 的分支，也支持 [Bilby](https://github.com/NihilDigit/bilby)、[BiliPai](https://github.com/jay3-yy/BiliPai) 和 [bilimiao 2](https://github.com/10miaomiao/bilimiao2)。匹配忽略大小写，允许前后缀。其他客户端仍可通过系统声明的链接入口发现。
+
+Bilby（`dev.bilby` 和 `dev.bilby.debug`）可接收视频、直播间、个人空间网页及 b23.tv、bili2233.cn 短链。助手会把常见的 `bilibili://video/`、`live/`、`space/` 深链转换成对应网页链接，保留原有查询参数。
+
+包名匹配仅用于查找候选应用，请根据图标和完整包名确认默认客户端。转发时优先检查目标应用声明的链接入口。原有 PiliNara、PiliPlus 标准包名及 debug/dev 版保留启动入口回退。助手可为 bilimiao 2 将 AV 视频网址转换为 bilibili://video/数字，其他页面与短链支持取决于客户端。
 
 客户端与助手需要安装在同一用户空间。系统分身、应用分身和工作资料可能影响应用发现。
 
@@ -40,7 +44,7 @@
 
 ## 从源码构建
 
-工程采用 Java 和官方 Material Components，当前应用版本为 `1.2.1`，versionCode 为 `14`，target API 为 `36`。
+工程采用 Java 和官方 Material Components，当前源码版本为 `1.3.1`，versionCode 为 `17`，target API 为 `36`。
 
 构建环境需要 JDK 21、Android SDK Platform 37.0 和 Build Tools 36.1.0。工程附带 Gradle 9.7.1 Wrapper，使用 Android Gradle Plugin 9.4.1。
 

@@ -28,7 +28,7 @@ public final class LinkParser {
                 host = host.toLowerCase(Locale.ROOT);
                 if (scheme.equals("bilibili")) return url;
                 if ((scheme.equals("https") || scheme.equals("http")) &&
-                    (host.equals("b23.tv") || host.equals("bilibili.com") || host.endsWith(".bilibili.com") ||
+                    (host.equals("b23.tv") || host.equals("bili2233.cn") || host.equals("bilibili.com") || host.endsWith(".bilibili.com") ||
                      host.equals("bilibili.cn") || host.endsWith(".bilibili.cn") ||
                      host.equals("bilibili.tv") || host.endsWith(".bilibili.tv"))) return url;
             } catch (Exception ignored) { }
